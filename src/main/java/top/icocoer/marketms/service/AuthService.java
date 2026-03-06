@@ -61,6 +61,34 @@ public class AuthService {
         return failedCount >= MAX_FAILED_COUNT;
     }
 
+    public boolean changePassword(User loginUser, String newPassword) {
+        if (loginUser == null || loginUser.getId() == null || loginUser.getId().isBlank()) {
+            return false;
+        }
+        if (!registerService.isValidPassword(newPassword)) {
+            return false;
+        }
+
+        User persistedUser = userDto.findByCardId(loginUser.getId());
+        if (persistedUser == null) {
+            return false;
+        }
+
+        String encryptedPassword;
+        try {
+            encryptedPassword = registerService.enCryptPassword(newPassword);
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+
+        persistedUser.setPasswordHash(encryptedPassword);
+        boolean updated = userDto.updateUser(persistedUser);
+        if (updated) {
+            loginUser.setPasswordHash(encryptedPassword);
+        }
+        return updated;
+    }
+
     private void recordFailure(String cardId) {
         int count = failedCountMap.getOrDefault(cardId, 0) + 1;
         failedCountMap.put(cardId, count);

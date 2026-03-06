@@ -79,6 +79,26 @@ public class MarketSystemFlowTest extends TestCase {
         assertEquals(0, authService.getRemainingAttempts(user.getId()));
     }
 
+    public void testChangePasswordWhenLoggedIn() {
+        RegisterService registerService = new RegisterService();
+        AuthService authService = new AuthService();
+
+        User user = registerService.registerAndGetUser("王五", "abc_56");
+        assertNotNull(user);
+
+        User loginUser = authService.loginUser(user.getId(), "abc_56");
+        assertNotNull(loginUser);
+
+        assertTrue(authService.changePassword(loginUser, "new_56"));
+
+        AuthService verifyAuthService = new AuthService();
+        assertNull(verifyAuthService.loginUser(user.getId(), "abc_56"));
+        assertNotNull(verifyAuthService.loginUser(user.getId(), "new_56"));
+
+        assertFalse(authService.changePassword(null, "abc_78"));
+        assertFalse(authService.changePassword(loginUser, "bad"));
+    }
+
     private void clearFile(Path path) throws Exception {
         if (path.getParent() != null) {
             Files.createDirectories(path.getParent());

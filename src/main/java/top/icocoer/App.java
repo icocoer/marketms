@@ -111,6 +111,7 @@ public class App {
                 case "2" -> handleOrderList(user);
                 case "3" -> handleExchange(scanner, user);
                 case "4" -> handleRecharge(scanner, user);
+                case "5" -> handleChangePassword(scanner, user);
                 case "0" -> {
                     System.out.println("已退出登录。");
                     return;
@@ -129,6 +130,7 @@ public class App {
         System.out.println("2. 查询交易记录");
         System.out.println("3. 积分兑换余额");
         System.out.println("4. 余额充值");
+        System.out.println("5. 修改登录密码");
         System.out.println("0. 退出登录");
         System.out.print("请选择：");
     }
@@ -226,5 +228,24 @@ public class App {
 
         String result = rechargeService.recharge(user, amount);
         System.out.println(result);
+    }
+
+    private void handleChangePassword(Scanner scanner, User user) {
+        System.out.print("请输入新密码（6-8位，字母数字下划线）：");
+        String newPassword = scanner.nextLine().trim();
+        System.out.print("请再次输入新密码：");
+        String confirmPassword = scanner.nextLine().trim();
+
+        if (!newPassword.equals(confirmPassword)) {
+            System.out.println("两次输入密码不一致。");
+            return;
+        }
+
+        boolean changed = authService.changePassword(user, newPassword);
+        if (changed) {
+            System.out.println("密码修改成功，请使用新密码登录。");
+        } else {
+            System.out.println("密码修改失败，请确认已登录且密码格式正确。");
+        }
     }
 }
